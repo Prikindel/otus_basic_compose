@@ -1,11 +1,14 @@
 package ru.prike.otuscomposebasic.presenter
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.prike.otuscomposebasic.data.CounterRepository
 
@@ -13,30 +16,65 @@ class CounterViewModel(
     private val repository: CounterRepository
 ) : ViewModel() {
 
-    private val _count = MutableStateFlow(0)
-    val count: StateFlow<Int> = _count.asStateFlow()
+    private val _state = MutableStateFlow(
+        CounterState(0)
+    )
+    val state = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            _count.value = repository.getInitialCount()
+            val initCount = repository.getInitialCount()
+            _state.update {
+                it.copy(count = initCount)
+            }
         }
     }
 
-    fun increment() {
-        val new = _count.value + 1
-        _count.value = new
-        viewModelScope.launch { repository.saveCount(new) }
+    fun action(action: CounterAction) {
+        when (action) {
+            CounterAction.Decrement -> handleDecrement()
+            CounterAction.Increment -> handleIncrement()
+            CounterAction.Renew -> handleRenew()
+            CounterAction.Reset -> handleReset()
+        }
     }
 
-    fun decrement() {
-        val new = (_count.value - 1).coerceAtLeast(0)
-        _count.value = new
-        viewModelScope.launch { repository.saveCount(new) }
+    private fun handleRenew() {
+        viewModelScope.launch {
+            val initCount = repository.getInitialCount()
+            _state.update {
+                it.copy(count = initCount)
+            }
+        }
     }
 
-    fun reset() {
-        _count.value = 0
-        viewModelScope.launch { repository.clear() }
+    private fun handleIncrement() {
+        val newCount = _state.value.count + 1
+        _state.update {
+            it.copy(
+                count = newCount
+            )
+        }
+        viewModelScope.launch {
+            repository.saveCount(newCount)
+        }
+    }
+
+    private fun handleDecrement() {
+        val newCount = state.value.count - 1
+        _state.update { it.copy(count = newCount) }
+        viewModelScope.launch {
+            repository.saveCount(newCount)
+        }
+    }
+
+    private fun handleReset() {
+        val newCount = 0
+        _state.update { it.copy(count = newCount) }
+
+        viewModelScope.launch {
+            repository.clear()
+        }
     }
 
     class Factory(

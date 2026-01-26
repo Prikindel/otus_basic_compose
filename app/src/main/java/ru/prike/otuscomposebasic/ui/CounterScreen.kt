@@ -1,47 +1,55 @@
 package ru.prike.otuscomposebasic.ui
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import ru.prike.otuscomposebasic.presenter.CounterViewModel
 
 @Composable
 fun CounterScreen(
-    counterViewModel: CounterViewModel,
-    onNavigateToDetail: () -> Unit
+    count: Int,
+    modifier: Modifier = Modifier,
+    increment: () -> Unit = {},
+    decrement: () -> Unit = {},
+    reset: () -> Unit = {},
+    navToNextScreen: () -> Unit = {}
 ) {
-    val count = counterViewModel.count.collectAsState().value
-
+//    var count by remember { mutableStateOf(0) }
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = "Count: $count")
-        Spacer(Modifier.height(8.dp))
+        Text("$count")
         Row {
-            Button(onClick = { counterViewModel.increment() }) {
+            Button(
+                onClick = increment
+            ) {
                 Text("+")
             }
-            Spacer(Modifier.width(8.dp))
-            Button(onClick = { counterViewModel.decrement() }) {
+            Button(
+                onClick = decrement
+            ) {
                 Text("-")
             }
-            Spacer(Modifier.width(8.dp))
-            Button(onClick = { counterViewModel.reset() }) {
+            Button(
+                onClick = reset
+            ) {
                 Text("Reset")
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onNavigateToDetail) {
-            Text("Go to Details")
+        Button(
+            onClick = navToNextScreen
+        ) {
+            Text("To next screen")
         }
     }
 }

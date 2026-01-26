@@ -2,7 +2,7 @@ package ru.prike.otuscomposebasic.data
 
 import kotlinx.coroutines.delay
 
-class InMemoryCounterRepository : CounterRepository {
+object InMemoryCounterRepository : CounterRepository {
     private var storedCount: Int = 0
 
     override suspend fun getInitialCount(): Int {
