@@ -21,4 +21,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "otus compose basic"
 include(":app")
- 
