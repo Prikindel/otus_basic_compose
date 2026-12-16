@@ -1,8 +1,11 @@
 package ru.prike.otuscomposebasic.data
 
 import kotlinx.coroutines.delay
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class InMemoryCounterRepository : CounterRepository {
+@Singleton
+class InMemoryCounterRepository @Inject constructor() : CounterRepositoryOld {
     private var storedCount: Int = 0
 
     override suspend fun getInitialCount(): Int {

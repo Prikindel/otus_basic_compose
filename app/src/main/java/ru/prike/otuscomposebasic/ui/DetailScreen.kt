@@ -1,51 +1,149 @@
 package ru.prike.otuscomposebasic.ui
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import ru.prike.otuscomposebasic.presenter.CounterViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.prike.otuscomposebasic.presenter.DetailAction
+import ru.prike.otuscomposebasic.presenter.DetailViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
-    counterViewModel: CounterViewModel,
-    onNavigateBack: () -> Unit
+    viewModel: DetailViewModel,
+    onBack: () -> Unit
 ) {
-    val count = counterViewModel.count.collectAsState().value
+    LaunchedEffect(Unit) {
+        viewModel.action(DetailAction.Load)
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Card(
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.fillMaxWidth()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text("Детали") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Назад"
+                        )
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Info"
+            if (state.isLoading) {
+                Loading()
+            } else {
+                DetailComponent(
+                    count = state.count,
+                    onChangeCount = { viewModel.action(DetailAction.ChangeCount(it)) },
+                    onSave = { viewModel.action(DetailAction.Save) }
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(text = "Current count is $count")
             }
         }
+    }
+}
+
+@Composable
+private fun Loading() {
+    CircularProgressIndicator()
+}
+
+@Composable
+private fun DetailComponent(
+    count: Int,
+    onChangeCount: (Int) -> Unit = {},
+    onSave: () -> Unit = {}
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Сохранённое значение",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.displayMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(Modifier.height(32.dp))
+        ChangeCount(count = count, onChange = onChangeCount)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onNavigateBack) {
-            Text("Back")
+        Button(
+            onClick = onSave,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Text("Сохранить")
         }
     }
+}
+
+@Composable
+private fun ChangeCount(
+    count: Int,
+    onChange: (Int) -> Unit
+) {
+    var currentCount by remember(count) { mutableIntStateOf(count) }
+
+    LaunchedEffect(currentCount) {
+        onChange(currentCount)
+    }
+
+    OutlinedTextField(
+        value = currentCount.toString(),
+        onValueChange = { currentCount = it.toIntOrNull() ?: 0 },
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text("Новое значение") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        shape = RoundedCornerShape(16.dp)
+    )
 }
