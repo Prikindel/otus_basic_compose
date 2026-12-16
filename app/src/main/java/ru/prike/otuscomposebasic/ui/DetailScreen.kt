@@ -15,49 +15,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ru.prike.otuscomposebasic.presenter.CounterViewModel
 
-@Composable
-fun DetailScreen(
-    counterViewModel: CounterViewModel,
-    onNavigateBack: () -> Unit
-) {
-    val count = counterViewModel.count.collectAsState().value
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Card(
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = "Info"
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(text = "Current count is $count")
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = onNavigateBack) {
-            Text("Back")
-        }
-    }
-}
-
-fun SimpleRowLayout() {
-    Row {
-        Image(painter = painterResource(...), ...)
-        Column {
-            Text(text = "Hello, Jetpack Compose!")
-            Button(onClick = {}) {
-                Text(text = "Click Me")
-            }
-        }
-    }
-}
+//@Composable
+//fun DetailScreen(
+//    counterViewModel: CounterViewModel,
+//    onNavigateBack: () -> Unit
+//) {
+//    val count = counterViewModel.count.collectAsState().value
+//
+//    Column(
+//        modifier = Modifier
+//            .fillMaxSize()
+//            .padding(16.dp)
+//    ) {
+//        Card(
+//            shape = RoundedCornerShape(8.dp),
+//            modifier = Modifier.fillMaxWidth()
+//        ) {
+//            Row(
+//                verticalAlignment = Alignment.CenterVertically,
+//                modifier = Modifier.padding(16.dp)
+//            ) {
+//                Icon(
+//                    imageVector = Icons.Default.Info,
+//                    contentDescription = "Info"
+//                )
+//                Spacer(Modifier.width(8.dp))
+//                Text(text = "Current count is $count")
+//            }
+//        }
+//        Spacer(Modifier.height(24.dp))
+//        Button(onClick = onNavigateBack) {
+//            Text("Back")
+//        }
+//    }
+//}
